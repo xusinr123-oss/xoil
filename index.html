@@ -381,6 +381,19 @@
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
         }
+/* ===== ВИДЕО В БЛОКЕ АКЦИИ ===== */
+.promo-video-wrap {
+    max-width: 1000px;
+    margin: 0 auto 28px;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 215, 0, 0.35);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+    background: #000;
+}
+@media (max-width: 480px) {
+    .promo-video-wrap { border-radius: 14px; }
+}
     </style>
 </head>
 <body>
@@ -468,108 +481,244 @@
         </div>
     </section>
 
-    <section id="giveaway" class="prize-promo-section">
-        <div class="container">
-            <div class="giveaway-block">
-                <div class="giveaway-badge">
-                    <span>🏆</span> Акция «100 причин заправиться» <span>🎁</span>
-                </div>
+  
 
-                <div class="giveaway-title">
-                    100 призов <span class="highlight">для участников</span><br>
-                </div>
 
-                <p class="giveaway-sub">
-                    Результаты акции можно будет увидеть на сайте 25.12
-                </p>
+<div class="giveaway-block" style="padding: 32px 20px 28px;">
+    <div class="giveaway-badge" style="margin-bottom: 14px;">
+        <span>🏆</span> Акция «100 причин заправиться» <span>🎁</span>
+    </div>
 
-                <div class="top-prizes">
-                    <div class="top-prize place-2">
-                        <div class="inner">
-                            <span class="place-label">2 МЕСТО</span>
-                            <img src="2m.png" alt="Смартфон" class="top-prize-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
-                            <span class="top-prize-fallback" style="display:none; font-size:100px;">📱</span>
-                            <div class="top-prize-title">Смартфон</div>
-                            <div class="top-prize-sub">Современный и мощный</div>
-                        </div>
-                    </div>
+    <div class="giveaway-title" style="font-size: clamp(22px, 3.5vw, 34px); margin-bottom: 8px;">
+        Победители акции <span class="highlight">«100 причин заправиться»</span>
+    </div>
 
-                    <div class="top-prize place-1">
-                        <div class="inner">
-                            <span class="place-label">🥇 1 МЕСТО</span>
-                            <img src="1m.png" alt="Планшет" class="top-prize-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
-                            <span class="top-prize-fallback" style="display:none; font-size:100px;">📺</span>
-                            <div class="top-prize-title">Планшет</div>
-                            <div class="top-prize-sub">Главный приз акции</div>
-                        </div>
-                    </div>
+    <p class="giveaway-sub" style="margin-bottom: 16px; font-size: 14px;">
+        Поздравляем победителей! С вами свяжутся по указанным номерам телефонов.
+    </p>
 
-                    <div class="top-prize place-3">
-                        <div class="inner">
-                            <span class="place-label">3 МЕСТО</span>
-                            <img src="3m.png" alt="Умные часы" class="top-prize-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
-                            <span class="top-prize-fallback" style="display:none; font-size:100px;">⌚</span>
-                            <div class="top-prize-title">Умные часы</div>
-                            <div class="top-prize-sub">Стиль и технологии</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="rest-prizes-label">Ещё 97 призов</div>
-
-                <div class="rest-prizes">
-    <div class="rest-prize">
-        <div class="rest-icon-box"><div class="rest-icon-emoji">⛽️</div></div>
-        <div class="rest-info">
-            <div class="rest-place">4–8 места</div>
-            <div class="rest-title">Бензин 50 л</div>
+    <!-- Плашка выдачи призов -->
+    <div style="max-width: 760px; margin: 0 auto 22px; padding: 16px 20px; border-radius: 18px; background: linear-gradient(135deg, rgba(255,215,0,.12), rgba(255,61,127,.08)); border: 1px solid rgba(255,215,0,.45); text-align: center;">
+        <div style="font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: #FFD700; font-weight: 800; margin-bottom: 8px;">
+            📅 Выдача призов
+        </div>
+        <div style="font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 4px;">
+            27 декабря в 14:00
+        </div>
+        <div style="font-size: 14px; opacity: .85; color: #e0e0e0;">
+            г. Уфа, жилой район Шакша-Южная, ул. Гвардейская, 41Б
         </div>
     </div>
-    <div class="rest-prize">
-        <div class="rest-icon-box"><div class="rest-icon-emoji">🧰</div></div>
-        <div class="rest-info">
-            <div class="rest-place">9–15 места</div>
-            <div class="rest-title">Набор инструментов</div>
-        </div>
-    </div>
-    <div class="rest-prize">
-        <div class="rest-icon-box"><div class="rest-icon-emoji">🧴</div></div>
-        <div class="rest-info">
-            <div class="rest-place">16–40 места</div>
-            <div class="rest-title">Набор за уходом авто</div>
-        </div>
-    </div>
-    <div class="rest-prize">
-        <div class="rest-icon-box"><div class="rest-icon-emoji">🛞</div></div>
-        <div class="rest-info">
-            <div class="rest-place">41–60 места</div>
-            <div class="rest-title">Насос автомобильный</div>
-        </div>
-    </div>
-    <div class="rest-prize">
-        <div class="rest-icon-box"><div class="rest-icon-emoji">🧑‍🎄</div></div>
-        <div class="rest-info">
-            <div class="rest-place">61–80 места</div>
-            <div class="rest-title">Тёплая шапка Xoil</div>
-        </div>
-    </div>
-    <div class="rest-prize">
-        <div class="rest-icon-box"><div class="rest-icon-emoji">🧣</div></div>
-        <div class="rest-info">
-            <div class="rest-place">81–100 места</div>
-            <div class="rest-title">Тёплый шарф Xoil</div>
-        </div>
-    </div>
+
+
+
+
+
+
+<!-- ВИДЕО АКЦИИ -->
+<div class="promo-video-wrap">
+    <iframe 
+        src="https://drive.google.com/file/d/1sL_FgbaSfO7CU64MVWZ1e0uKUYUf_NyU/preview" 
+        width="100%" 
+        height="394" 
+        allow="autoplay; fullscreen"
+        frameborder="0"
+        style="display:block; border-radius: 20px;">
+    </iframe>
 </div>
 
-
-
-                <p class="giveaway-note">
-                    <i class="fas fa-shield-alt"></i> Призы распределяются рандомайзером Xoil
-                </p>
+    <!-- ТОП-3 -->
+    <div class="top-prizes" style="gap: 14px; margin-bottom: 18px;">
+        <div class="top-prize place-2" style="padding: 20px 12px 18px;">
+            <div class="inner">
+                <span class="place-label" style="margin-bottom: 10px;">2 МЕСТО</span>
+                <img src="2m.png" alt="Смартфон" class="top-prize-img" style="width:110px;height:110px;margin-bottom:8px;" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+                <span class="top-prize-fallback" style="display:none; font-size:56px;">📱</span>
+                <div class="top-prize-title" style="font-size:18px;">Смартфон</div>
+                <div class="top-prize-sub" style="font-size:12px;">Современный и мощный</div>
+                <div style="margin-top:8px; font-size:14px; font-weight:700; color:#FFD700;">Рыбаков Борис</div>
+                <div style="font-size:12px; opacity:.8;">•••• 6933</div>
             </div>
         </div>
-    </section>
+
+        <div class="top-prize place-1" style="padding: 20px 12px 18px;">
+            <div class="inner">
+                <span class="place-label" style="margin-bottom: 10px;">🥇 1 МЕСТО</span>
+                <img src="1m.png" alt="Планшет" class="top-prize-img" style="width:110px;height:110px;margin-bottom:8px;" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+                <span class="top-prize-fallback" style="display:none; font-size:56px;">📺</span>
+                <div class="top-prize-title" style="font-size:18px;">Планшет</div>
+                <div class="top-prize-sub" style="font-size:12px;">Главный приз акции</div>
+                <div style="margin-top:8px; font-size:14px; font-weight:700; color:#FFD700;">Шаяхметов Наиль Фаварисович</div>
+                <div style="font-size:12px; opacity:.8;">•••• 2063</div>
+            </div>
+        </div>
+
+        <div class="top-prize place-3" style="padding: 20px 12px 18px;">
+            <div class="inner">
+                <span class="place-label" style="margin-bottom: 10px;">3 МЕСТО</span>
+                <img src="3m.png" alt="Умные часы" class="top-prize-img" style="width:110px;height:110px;margin-bottom:8px;" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+                <span class="top-prize-fallback" style="display:none; font-size:56px;">⌚</span>
+                <div class="top-prize-title" style="font-size:18px;">Умные часы</div>
+                <div class="top-prize-sub" style="font-size:12px;">Стиль и технологии</div>
+                <div style="margin-top:8px; font-size:14px; font-weight:700; color:#FFD700;">Олег Борисов</div>
+                <div style="font-size:12px; opacity:.8;">•••• 2125</div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .winners-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 10px; margin: 0 auto 14px; max-width: 1100px; }
+        .winners-grid .w { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 5px 8px; background: rgba(255,255,255,.03); border-radius: 8px; font-size: 12.5px; line-height: 1.3; }
+        .winners-grid .w .n { color: #e8e8e8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .winners-grid .w .p { color: #FFD700; font-weight: 700; flex-shrink: 0; font-size: 11.5px; opacity: .9; }
+        @media (max-width: 760px) { .winners-grid { grid-template-columns: repeat(2, 1fr); } .winners-grid .w { font-size: 12px; } }
+        @media (max-width: 460px) { .winners-grid { grid-template-columns: 1fr; } }
+    </style>
+
+    <!-- Бензин 50 л -->
+    <div style="text-align:center; font-size:12px; letter-spacing:2px; text-transform:uppercase; color:#FFD700; font-weight:800; margin:14px 0 6px;">
+        ⛽️ Бензин 50 л <span style="opacity:.65; font-weight:600;">· 4–8 места</span>
+    </div>
+    <div class="winners-grid">
+        <div class="w"><span class="n">Герасимов Максим Ильич</span><span class="p">•••• 6738</span></div>
+        <div class="w"><span class="n">Хакимов Азамат</span><span class="p">•••• 0148</span></div>
+        <div class="w"><span class="n">Ильнур Мав</span><span class="p">•••• 8001</span></div>
+        <div class="w"><span class="n">Батыров Айрат Загитович</span><span class="p">•••• 6128</span></div>
+        <div class="w"><span class="n">Игорь Игоревич</span><span class="p">•••• 7988</span></div>
+    </div>
+
+    <!-- Набор инструментов -->
+    <div style="text-align:center; font-size:12px; letter-spacing:2px; text-transform:uppercase; color:#FFD700; font-weight:800; margin:14px 0 6px;">
+        🧰 Набор инструментов <span style="opacity:.65; font-weight:600;">· 9–15 места</span>
+    </div>
+    <div class="winners-grid">
+        <div class="w"><span class="n">Галимов Радик</span><span class="p">•••• 4777</span></div>
+        <div class="w"><span class="n">Идрисов Эдуард</span><span class="p">•••• 6929</span></div>
+        <div class="w"><span class="n">Мухаметьянов Равиль</span><span class="p">•••• 2101</span></div>
+        <div class="w"><span class="n">Тагиров Тимур Ильсурович</span><span class="p">•••• 3312</span></div>
+        <div class="w"><span class="n">Гамбаров Василь</span><span class="p">•••• 4912</span></div>
+        <div class="w"><span class="n">Ильгиз Якупов</span><span class="p">•••• 6969</span></div>
+        <div class="w"><span class="n">Игорь Игоревич</span><span class="p">•••• 7988</span></div>
+    </div>
+
+    <!-- Набор по уходу за авто -->
+    <div style="text-align:center; font-size:12px; letter-spacing:2px; text-transform:uppercase; color:#FFD700; font-weight:800; margin:14px 0 6px;">
+        🧴 Набор по уходу за авто <span style="opacity:.65; font-weight:600;">· 16–40 места</span>
+    </div>
+    <div class="winners-grid">
+        <div class="w"><span class="n">Осетров Никита Сергеевич</span><span class="p">•••• 9154</span></div>
+        <div class="w"><span class="n">Нуртдинов Эльдар Разилович</span><span class="p">•••• 8717</span></div>
+        <div class="w"><span class="n">Калдаров Руслан</span><span class="p">•••• 0444</span></div>
+        <div class="w"><span class="n">Тураев Карим Карамович</span><span class="p">•••• 5954</span></div>
+        <div class="w"><span class="n">Арефьев Александр Александрович</span><span class="p">•••• 5939</span></div>
+        <div class="w"><span class="n">Ханова Юлия Рафисовна</span><span class="p">•••• 1770</span></div>
+        <div class="w"><span class="n">Шаяхметов Наиль Фаварисович</span><span class="p">•••• 2063</span></div>
+        <div class="w"><span class="n">Огородов Илья Сергеевич</span><span class="p">•••• 0309</span></div>
+        <div class="w"><span class="n">Ахмадеев Рамис</span><span class="p">•••• 0576</span></div>
+        <div class="w"><span class="n">Волобуев Сергей Николаевич</span><span class="p">•••• 4027</span></div>
+        <div class="w"><span class="n">Коростелев Сергей Анатольевич</span><span class="p">•••• 0858</span></div>
+        <div class="w"><span class="n">Лиана Наилевна Зинатуллина</span><span class="p">•••• 8920</span></div>
+        <div class="w"><span class="n">Валиев Денис Дамирович</span><span class="p">•••• 0328</span></div>
+        <div class="w"><span class="n">Галимов Радик</span><span class="p">•••• 4777</span></div>
+        <div class="w"><span class="n">Ганиев Рустам Айдарович</span><span class="p">•••• 1036</span></div>
+        <div class="w"><span class="n">Закирова Айгуль Винеровна</span><span class="p">•••• 9738</span></div>
+        <div class="w"><span class="n">Игорь Спивак</span><span class="p">•••• 8888</span></div>
+        <div class="w"><span class="n">Ильясов Роберт</span><span class="p">•••• 6439</span></div>
+        <div class="w"><span class="n">Степанов Алексей Владимирович</span><span class="p">•••• 1323</span></div>
+        <div class="w"><span class="n">Саитов Нияз Ирекович</span><span class="p">•••• 9320</span></div>
+        <div class="w"><span class="n">Давыдова Наталья Михайловна</span><span class="p">•••• 7333</span></div>
+        <div class="w"><span class="n">Астафьева Евгения Фаильевна</span><span class="p">•••• 2503</span></div>
+        <div class="w"><span class="n">Ахметьянов Шамиль Рахимьянович</span><span class="p">•••• 2811</span></div>
+        <div class="w"><span class="n">Хисамутдинов Наиль Фуватович</span><span class="p">•••• 8407</span></div>
+        <div class="w"><span class="n">Погоцкий Александр Андреевич</span><span class="p">•••• 6940</span></div>
+    </div>
+
+    <!-- Насос автомобильный -->
+    <div style="text-align:center; font-size:12px; letter-spacing:2px; text-transform:uppercase; color:#FFD700; font-weight:800; margin:14px 0 6px;">
+        🛞 Насос автомобильный <span style="opacity:.65; font-weight:600;">· 41–60 места</span>
+    </div>
+    <div class="winners-grid">
+        <div class="w"><span class="n">Полехин Вадим</span><span class="p">•••• 1939</span></div>
+        <div class="w"><span class="n">Ялалетдинова Лилия</span><span class="p">•••• 2884</span></div>
+        <div class="w"><span class="n">Гамбаров Василь</span><span class="p">•••• 4912</span></div>
+        <div class="w"><span class="n">Атнабаева Юлия Ирековна</span><span class="p">•••• 0232</span></div>
+        <div class="w"><span class="n">Габбасова Юлия Фанисовна</span><span class="p">•••• 9013</span></div>
+        <div class="w"><span class="n">Гайсин Булат</span><span class="p">•••• 9005</span></div>
+        <div class="w"><span class="n">Тагиров Тимур Ильсурович</span><span class="p">•••• 3312</span></div>
+        <div class="w"><span class="n">Полехин Вадим Леонидович</span><span class="p">•••• 1939</span></div>
+        <div class="w"><span class="n">Серпаков Владимир</span><span class="p">•••• 9274</span></div>
+        <div class="w"><span class="n">Осетров Никита Сергеевич</span><span class="p">•••• 9154</span></div>
+        <div class="w"><span class="n">Теплов Моисей Леонидович</span><span class="p">•••• 0322</span></div>
+        <div class="w"><span class="n">Гареев Артур</span><span class="p">•••• 8278</span></div>
+        <div class="w"><span class="n">Султанов Ильсур Идрисович</span><span class="p">•••• 6797</span></div>
+        <div class="w"><span class="n">Коростелев Сергей Анатольевич</span><span class="p">•••• 0858</span></div>
+        <div class="w"><span class="n">Киреев Азат</span><span class="p">•••• 9777</span></div>
+        <div class="w"><span class="n">Гареев Ринат Рамилевич</span><span class="p">•••• 0999</span></div>
+        <div class="w"><span class="n">Григорьев Ростислав Анатольевич</span><span class="p">•••• 8200</span></div>
+        <div class="w"><span class="n">Саитгареев Олег Марселевич</span><span class="p">•••• 1774</span></div>
+        <div class="w"><span class="n">Каримов Шамиль</span><span class="p">•••• 7771</span></div>
+        <div class="w"><span class="n">Ганиев Нэркэс Дамировна</span><span class="p">•••• 5409</span></div>
+    </div>
+
+    <!-- Тёплая шапка Xoil -->
+    <div style="text-align:center; font-size:12px; letter-spacing:2px; text-transform:uppercase; color:#FFD700; font-weight:800; margin:14px 0 6px;">
+        🧑‍🎄 Тёплая шапка Xoil <span style="opacity:.65; font-weight:600;">· 61–80 места</span>
+    </div>
+    <div class="winners-grid">
+        <div class="w"><span class="n">Авдеев Игорь Владиславович</span><span class="p">•••• 3150</span></div>
+        <div class="w"><span class="n">Хусаинов Фаиль Рамилович</span><span class="p">•••• 7992</span></div>
+        <div class="w"><span class="n">Салахутдинова Александра Сергеевна</span><span class="p">•••• 5747</span></div>
+        <div class="w"><span class="n">Ситдиков Ильгиз Газимуллович</span><span class="p">•••• 2672</span></div>
+        <div class="w"><span class="n">Ханова Юлия Рафисовна</span><span class="p">•••• 1770</span></div>
+        <div class="w"><span class="n">Комарова Мария Олеговна</span><span class="p">•••• 8753</span></div>
+        <div class="w"><span class="n">Степанов Алексей Владимирович</span><span class="p">•••• 1323</span></div>
+        <div class="w"><span class="n">Гареев Артём Ринатович</span><span class="p">•••• 2999</span></div>
+        <div class="w"><span class="n">Батыров Загит Мидхатович</span><span class="p">•••• 6128</span></div>
+        <div class="w"><span class="n">Волобуев Сергей Николаевич</span><span class="p">•••• 4027</span></div>
+        <div class="w"><span class="n">Хафизов Халим Хамзиевич</span><span class="p">•••• 8464</span></div>
+        <div class="w"><span class="n">Гамбаров Василь Халитович</span><span class="p">•••• 4912</span></div>
+        <div class="w"><span class="n">Закирова Айгуль Винеровна</span><span class="p">•••• 3973</span></div>
+        <div class="w"><span class="n">Гузель Ринатовна Утямишева</span><span class="p">•••• 7407</span></div>
+        <div class="w"><span class="n">Теплов Моисей Леонидович</span><span class="p">•••• 0322</span></div>
+        <div class="w"><span class="n">Ахметшин Ильвир Махмутович</span><span class="p">•••• 8507</span></div>
+        <div class="w"><span class="n">Калдаров Руслан</span><span class="p">•••• 0444</span></div>
+        <div class="w"><span class="n">Ганиев Рустам Айдарович</span><span class="p">•••• 1036</span></div>
+        <div class="w"><span class="n">Абдуллин Айнур Азаматович</span><span class="p">•••• 9334</span></div>
+        <div class="w"><span class="n">Шатов Артур Сергеевич</span><span class="p">•••• 4566</span></div>
+    </div>
+
+    <!-- Тёплый шарф Xoil -->
+    <div style="text-align:center; font-size:12px; letter-spacing:2px; text-transform:uppercase; color:#FFD700; font-weight:800; margin:14px 0 6px;">
+        🧣 Тёплый шарф Xoil <span style="opacity:.65; font-weight:600;">· 81–100 места</span>
+    </div>
+    <div class="winners-grid">
+        <div class="w"><span class="n">Дусеев Руслан Римович</span><span class="p">•••• 0160</span></div>
+        <div class="w"><span class="n">Каримов Шамиль</span><span class="p">•••• 7771</span></div>
+        <div class="w"><span class="n">Огородов Илья Сергеевич</span><span class="p">•••• 0309</span></div>
+        <div class="w"><span class="n">Бакиров Михаил Михайлович</span><span class="p">•••• 8133</span></div>
+        <div class="w"><span class="n">Идрисов Эдуард</span><span class="p">•••• 6929</span></div>
+        <div class="w"><span class="n">Файзуллин Дамир</span><span class="p">•••• 8200</span></div>
+        <div class="w"><span class="n">Григорьев Ростислав Анатольевич</span><span class="p">•••• 8200</span></div>
+        <div class="w"><span class="n">Гареев Артём Ринатович</span><span class="p">•••• 2999</span></div>
+        <div class="w"><span class="n">Иншар Акбутин</span><span class="p">•••• 5121</span></div>
+        <div class="w"><span class="n">Хафизов Халим Хамзиевич</span><span class="p">•••• 8464</span></div>
+        <div class="w"><span class="n">Гузель Ринатовна Утямишева</span><span class="p">•••• 7407</span></div>
+        <div class="w"><span class="n">Ганиева Гульнара Ураловна</span><span class="p">•••• 7570</span></div>
+        <div class="w"><span class="n">Саитгареев Олег Марселевич</span><span class="p">•••• 1774</span></div>
+        <div class="w"><span class="n">Ситдиков Ильгиз Газимуллович</span><span class="p">•••• 2672</span></div>
+        <div class="w"><span class="n">Роман Расулевич Гаврилов</span><span class="p">•••• 6216</span></div>
+        <div class="w"><span class="n">Даминев Рустам Рашитович</span><span class="p">•••• 0577</span></div>
+        <div class="w"><span class="n">Рыбаков Борис</span><span class="p">•••• 6933</span></div>
+        <div class="w"><span class="n">Серпаков Владимир</span><span class="p">•••• 9274</span></div>
+        <div class="w"><span class="n">Гареев Ринат Рамилевич</span><span class="p">•••• 0999</span></div>
+        <div class="w"><span class="n">Лугуманов Руслан Радикович</span><span class="p">•••• 9697</span></div>
+    </div>
+
+    <p class="giveaway-note" style="margin-top:14px; font-size:12px;">
+        <i class="fas fa-shield-alt"></i> Призы распределены рандомайзером Xoil
+    </p>
+</div>
+
 
     <section id="map" class="section">
         <div class="container">
