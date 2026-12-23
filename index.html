@@ -89,10 +89,10 @@
             flex-wrap: wrap;
             gap: 16px;
         }
-        @media (max-width: 768px) { .header-inner { flex-direction: column; gap: 12px; } }
         .logo-img { height: 40px; width: auto; display: block; transition: transform .2s ease; }
         .logo-img:hover { transform: scale(1.03); }
         .nav-menu { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+        .nav-toggle { display: none; }
         @media (max-width: 600px) { .nav-menu { gap: 12px; } .nav-link { font-size: 13px; } }
         .nav-link {
             color: #f0f0f0; text-decoration: none; font-weight: 500;
@@ -105,9 +105,51 @@
         .nav-link:hover::after { width: 100%; }
         .nav-link:hover { color: #FFD700; }
         .contact-header { text-align: right; }
-        @media (max-width: 768px) { .contact-header { text-align: center; } }
         .contact-header .phone { font-size: 18px; font-weight: 700; color: #FFD700; text-decoration: none; }
         .contact-header .small { font-size: 12px; opacity: .7; margin-top: 2px; }
+
+        /* ===== МОБИЛЬНАЯ ШАПКА ===== */
+        @media (max-width: 768px) {
+            .header { padding: 8px 0; position: relative; }
+            .header-inner {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+            }
+            .logo-img { height: 34px; }
+            .contact-header { display: none; }
+
+            .nav-toggle {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                background: none;
+                border: 1px solid rgba(255,215,0,.5);
+                color: #FFD700;
+                font-size: 20px;
+                padding: 6px 12px;
+                border-radius: 10px;
+                cursor: pointer;
+            }
+
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: rgba(1,1,1,.98);
+                border-bottom: 1px solid rgba(255,215,0,.3);
+                flex-direction: column;
+                align-items: center;
+                gap: 12px;
+                padding: 16px 0;
+                z-index: 200;
+            }
+            .nav-menu.open { display: flex; }
+            .nav-link { font-size: 14px; }
+        }
 
         /* ===== HERO MAIN ===== */
         .hero-main { padding: 70px 0 80px; background: #010101; position: relative; }
@@ -300,7 +342,6 @@
             text-shadow: 0 1px 6px rgba(0,0,0,0.6);
         }
 
-        /* Блок победителя — контрастная плашка */
         .winner-box {
             display: flex; flex-direction: column; align-items: center; gap: 3px;
             margin-top: 8px;
@@ -440,6 +481,10 @@
         <div class="logo-area">
             <img src="l.png" alt="Xoil" class="logo-img" onerror="this.src='https://placehold.co/40x40?text=Xoil'">
         </div>
+        <button class="nav-toggle" aria-label="Меню"
+                onclick="document.querySelector('.nav-menu').classList.toggle('open')">
+            <i class="fas fa-bars"></i>
+        </button>
         <nav class="nav-menu">
             <a href="#home" class="nav-link">Главная</a>
             <a href="#about" class="nav-link">О нас</a>
@@ -835,6 +880,7 @@
             if (target) {
                 e.preventDefault();
                 target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                document.querySelector('.nav-menu')?.classList.remove('open');
             }
         });
     });
