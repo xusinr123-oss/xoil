@@ -470,9 +470,25 @@
         @media (max-width: 480px) {
             .promo-video-wrap { border-radius: 14px; }
         }
+
+        /* ===== СНЕГ ===== */
+        #snowCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 900;
+            display: block;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #snowCanvas { display: none; }
+        }
     </style>
 </head>
 <body>
+
+<canvas id="snowCanvas" aria-hidden="true"></canvas>
 
 <div class="verification-block">Verification: af3e98d8502e8454</div>
 
@@ -570,7 +586,7 @@
         </div>
 
         <p class="giveaway-sub" style="margin-bottom: 16px; font-size: 14px;">
-     
+
         </p>
 
         <!-- Плашка выдачи призов -->
@@ -588,9 +604,9 @@
 
         <!-- ВИДЕО АКЦИИ -->
         <div class="promo-video-wrap">
-    <iframe 
-        src="https://rutube.ru/play/embed/cc3e56a897738ee087f5fa203197ad51?p=VqZBJNthstv68h_BmOWh-Q" 
-        width="100%" 
+    <iframe
+        src="https://rutube.ru/play/embed/cc3e56a897738ee087f5fa203197ad51?p=VqZBJNthstv68h_BmOWh-Q"
+        width="100%"
         allow="clipboard-write; autoplay"
         frameborder="0"
         allowfullscreen>
@@ -922,6 +938,471 @@
     document.getElementById('acceptConsent')?.addEventListener('click', acceptConsent);
     document.getElementById('declineConsent')?.addEventListener('click', declineConsent);
     checkConsent();
+</script>
+
+<script>
+/* ============================================================
+   СНЕГ + ВЕТЕР (плавный, частый, длительный)
+   ============================================================ */
+(function () {
+    'use strict';
+
+    var canvas = document.getElementById('snowCanvas');
+    if (!canvas) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        canvas.style.display = 'none';
+        return;
+    }
+
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    /* ---------- НАСТРОЙКИ СНЕГА ---------- */
+    var COL_W        = 10;
+    var MAX_H        = 6;
+    var FLAKE_DIV    = 9000;
+    var MAX_FLAKES   = 200;
+    var MIN_FLAKES   = 30;
+    var HEADER_SAFE  = 64;
+
+    /* ---------- НАСТРОЙКИ ВЕТРА ---------- */
+    var GUST_TRIGGER_SNOW = 180;    // чаще: порог накопления снега
+    var GUST_MIN_COOLDOWN = 1.2;    // сек
+    var GUST_MAX_COOLDOWN = 2.6;    // сек
+    var GUST_MIN_DUR      = 3.0;    // дольше: 3.0–4.5 сек
+    var GUST_MAX_DUR      = 4.5;
+    var GUST_MAX_POWER    = 6.5;    // мягче: было 10
+    var LIFTED_MAX        = 400;
+    var LIFTED_SPAWN_P    = 0.14;   // чуть реже частицы — спокойнее
+
+    var TEXT_SEL  = '.hero-title, .section-title, .giveaway-title, .top-prize-title';
+    var BLOCK_SEL = '.info-card, .stat-item, .promo-block, .giveaway-block, ' +
+                    '.top-prize, .contact-card, .promo-video-wrap, .map-wrapper, ' +
+                    '.footer, .btn-primary, .giveaway-btn';
+    var ALL_SEL = TEXT_SEL + ', ' + BLOCK_SEL;
+
+    var surfaces = [];
+    var flakes   = [];
+    var lifted   = [];
+    var windLines = [];
+    var W = 0, H = 0, DPR = 1, lastT = 0, now = 0;
+
+    var gust = {
+        active: false,
+        t: 0,
+        dur: 3.5,
+        dir: 1,
+        power: 1,
+        cooldown: 1.5
+    };
+
+    /* ---------- smoothstep: плавный вход/выход ---------- */
+    function smoothstep(x) {
+        if (x <= 0) return 0;
+        if (x >= 1) return 1;
+        return x * x * (3 - 2 * x);
+    }
+
+    /* ---------- измерение текста внутри элемента ---------- */
+    function contentBox(el, isText) {
+        var base = el.getBoundingClientRect();
+        if (!isText) {
+            return { ox: 0, oy: 0, w: base.width };
+        }
+        var range = document.createRange();
+        range.selectNodeContents(el);
+        var rects = range.getClientRects();
+        var left = Infinity, right = -Infinity, top = Infinity;
+        for (var i = 0; i < rects.length; i++) {
+            var r = rects[i];
+            if (r.width < 1 || r.height < 1) continue;
+            if (r.left  < left)  left  = r.left;
+            if (r.right > right) right = r.right;
+            if (r.top   < top)   top   = r.top;
+        }
+        if (left === Infinity) return { ox: 0, oy: 0, w: base.width };
+        return { ox: left - base.left, oy: top - base.top, w: right - left };
+    }
+
+    function buildSurfaces() {
+        surfaces.length = 0;
+        var nodes = document.querySelectorAll(ALL_SEL);
+        for (var i = 0; i < nodes.length; i++) {
+            var el = nodes[i];
+            var isText = el.matches(TEXT_SEL);
+            var box = contentBox(el, isText);
+            if (box.w < 4) continue;
+            var n = Math.max(1, Math.ceil(box.w / COL_W));
+            surfaces.push({
+                el: el,
+                cols: new Float32Array(n),
+                ox: box.ox,
+                oy: box.oy,
+                w: box.w,
+                left: 0, right: 0, top: 0, bottom: 0,
+                visible: false
+            });
+        }
+    }
+
+    function refreshRects() {
+        for (var i = 0; i < surfaces.length; i++) {
+            var s = surfaces[i];
+            var r = s.el.getBoundingClientRect();
+            s.left   = r.left + s.ox;
+            s.top    = r.top  + s.oy;
+            s.right  = s.left + s.w;
+            s.bottom = r.bottom;
+            s.visible = (s.w > 3) && (s.top > HEADER_SAFE) && (s.top < H - 1) && (s.bottom > 0);
+        }
+    }
+
+    /* ---------- снежинки ---------- */
+    function makeFlake(initial) {
+        return {
+            x: Math.random() * W,
+            y: initial ? Math.random() * H : -10 - Math.random() * 60,
+            prevY: 0,
+            r: 0.8 + Math.random() * 2.0,
+            vy: 0.35 + Math.random() * 0.95,
+            sway: 0.15 + Math.random() * 0.55,
+            phase: Math.random() * Math.PI * 2,
+            phaseSpeed: 0.008 + Math.random() * 0.02,
+            alpha: 0.5 + Math.random() * 0.5
+        };
+    }
+
+    function respawn(f) {
+        f.x = Math.random() * (W + 60) - 30;
+        f.y = -10 - Math.random() * 60;
+        f.prevY = f.y;
+        f.r = 0.8 + Math.random() * 2.0;
+        f.vy = 0.35 + Math.random() * 0.95;
+        f.sway = 0.15 + Math.random() * 0.55;
+        f.phase = Math.random() * Math.PI * 2;
+        f.phaseSpeed = 0.008 + Math.random() * 0.02;
+        f.alpha = 0.5 + Math.random() * 0.5;
+    }
+
+    function syncFlakes() {
+        var target = Math.round((W * H) / FLAKE_DIV);
+        if (target < MIN_FLAKES) target = MIN_FLAKES;
+        if (target > MAX_FLAKES) target = MAX_FLAKES;
+        while (flakes.length < target) flakes.push(makeFlake(true));
+        if (flakes.length > target) flakes.length = target;
+    }
+
+    function addSnow(s, col, r) {
+        var add = Math.min(0.85, r * 0.45);
+        var cols = s.cols;
+        if (cols[col] < MAX_H) cols[col] = Math.min(MAX_H, cols[col] + add);
+        if (col > 0 && cols[col - 1] < MAX_H)
+            cols[col - 1] = Math.min(MAX_H, cols[col - 1] + add * 0.45);
+        if (col < cols.length - 1 && cols[col + 1] < MAX_H)
+            cols[col + 1] = Math.min(MAX_H, cols[col + 1] + add * 0.45);
+    }
+
+    /* ---------- поднятые ветром снежинки ---------- */
+    function spawnLifted(x, y, dir, strength) {
+        if (lifted.length >= LIFTED_MAX) return;
+        lifted.push({
+            x: x,
+            y: y,
+            vx: dir * (1.2 + Math.random() * 3.2) * strength,
+            vy: -(0.2 + Math.random() * 1.1) * strength,
+            r: 0.6 + Math.random() * 1.5,
+            life: 0.8 + Math.random() * 1.1,
+            alpha: 0.9
+        });
+    }
+
+    function updateLifted(dt) {
+        var k = dt / 16.6667;
+        var ds = dt / 1000;
+        for (var i = lifted.length - 1; i >= 0; i--) {
+            var p = lifted[i];
+            p.vx *= Math.pow(0.988, k);
+            p.vy += 0.05 * k;
+            p.x += p.vx * k;
+            p.y += p.vy * k;
+            p.life -= ds;
+            p.alpha = Math.max(0, Math.min(1, p.life * 1.4));
+            if (p.life <= 0 || p.x < -40 || p.x > W + 40 || p.y > H + 25) {
+                lifted.splice(i, 1);
+            }
+        }
+    }
+
+    /* ---------- линии ветра ---------- */
+    function spawnWindLine() {
+        if (windLines.length >= 18) return;
+        windLines.push({
+            x: gust.dir > 0 ? -80 : W + 80,
+            y: Math.random() * H,
+            len: 40 + Math.random() * 70,
+            speed: (9 + Math.random() * 7) * gust.power,
+            life: 0.55 + Math.random() * 0.45,
+            alpha: 0.05 + Math.random() * 0.09
+        });
+    }
+
+    function updateWindLines(dt) {
+        var k = dt / 16.6667;
+        var ds = dt / 1000;
+        for (var i = windLines.length - 1; i >= 0; i--) {
+            var w = windLines[i];
+            w.x += gust.dir * w.speed * k;
+            w.life -= ds;
+            if (w.life <= 0 || w.x < -160 || w.x > W + 160) {
+                windLines.splice(i, 1);
+            }
+        }
+    }
+
+    /* ---------- порывы ветра ---------- */
+    function startGust() {
+        gust.active = true;
+        gust.t = 0;
+        gust.dur = GUST_MIN_DUR + Math.random() * (GUST_MAX_DUR - GUST_MIN_DUR);
+        gust.dir = Math.random() < 0.5 ? 1 : -1;
+        gust.power = 0.7 + Math.random() * 0.45;
+    }
+
+    function updateGust(dt) {
+        var ds = dt / 1000;
+        if (gust.active) {
+            gust.t += ds;
+            if (gust.t >= gust.dur) {
+                gust.active = false;
+                gust.cooldown = GUST_MIN_COOLDOWN + Math.random() * (GUST_MAX_COOLDOWN - GUST_MIN_COOLDOWN);
+            }
+            return;
+        }
+        gust.cooldown -= ds;
+        if (gust.cooldown > 0) return;
+
+        var total = 0;
+        for (var i = 0; i < surfaces.length; i++) {
+            var s = surfaces[i];
+            if (!s.visible) continue;
+            for (var c = 0; c < s.cols.length; c++) total += s.cols[c];
+        }
+
+        if (total >= GUST_TRIGGER_SNOW || Math.random() < 0.035) {
+            startGust();
+        } else {
+            gust.cooldown = 0.5;
+        }
+    }
+
+    /* ---------- плавное сдувание сугробов ---------- */
+    function erodeSurfaces(strength, dt) {
+        var k = dt / 16.6667;
+        var progress = Math.min(1, gust.t / gust.dur);
+
+        for (var i = 0; i < surfaces.length; i++) {
+            var s = surfaces[i];
+            if (!s.visible) continue;
+            var cols = s.cols;
+            var n = cols.length;
+
+            /* фронт идёт мягче и дольше */
+            var front = progress * (n + 6) * 1.05 - 2;
+
+            for (var c = 0; c < n; c++) {
+                var h = cols[c];
+                if (h <= 0.01) continue;
+
+                var idx = gust.dir > 0 ? c : (n - 1 - c);
+                if (idx > front) continue;
+
+                var behind = Math.min(1, (front - idx) / 3.5 + 0.25);
+                var d = 0.11 * strength * behind * k;   // было 0.22 — медленнее
+                if (d > h) d = h;
+                cols[c] = h - d;
+
+                if (d > 0.002 && Math.random() < LIFTED_SPAWN_P) {
+                    spawnLifted(
+                        s.left + c * COL_W + COL_W * 0.5,
+                        s.top - cols[c] - 1,
+                        gust.dir,
+                        strength
+                    );
+                }
+            }
+        }
+    }
+
+    /* ---------- обновление ---------- */
+    function update(dt) {
+        var k = dt / 16.6667;
+
+        updateGust(dt);
+
+        /* плавная огибающая ветра: smoothstep на входе и выходе */
+        var gustEnv = 0;
+        if (gust.active) {
+            var p = Math.min(1, gust.t / gust.dur);
+            var inPart  = smoothstep(p / 0.35);          // плавный разгон
+            var outPart = smoothstep((1 - p) / 0.45);    // плавное затухание
+            gustEnv = Math.min(inPart, outPart);
+        }
+
+        var ambient = Math.sin(now * 0.00022) * 0.22 + Math.sin(now * 0.0007) * 0.10;
+        var windX = ambient + gust.dir * gustEnv * gust.power * GUST_MAX_POWER;
+
+        /* --- падающие снежинки --- */
+        for (var i = 0; i < flakes.length; i++) {
+            var f = flakes[i];
+            f.prevY = f.y;
+            f.phase += f.phaseSpeed * k;
+            f.y += f.vy * k * (1 - 0.30 * gustEnv);
+            f.x += (Math.sin(f.phase) * f.sway + windX * (0.55 + f.r * 0.35)) * k;
+
+            if (f.x < -40) f.x = W + 30;
+            else if (f.x > W + 40) f.x = -30;
+
+            if (f.y > H + 10) { respawn(f); continue; }
+
+            for (var j = 0; j < surfaces.length; j++) {
+                var s = surfaces[j];
+                if (!s.visible) continue;
+                if (f.x < s.left || f.x > s.right) continue;
+
+                var col = Math.floor((f.x - s.left) / COL_W);
+                if (col < 0) col = 0;
+                else if (col > s.cols.length - 1) col = s.cols.length - 1;
+
+                var surfaceY = s.top - s.cols[col];
+                if (f.prevY <= surfaceY && f.y >= surfaceY) {
+                    addSnow(s, col, f.r);
+                    respawn(f);
+                    break;
+                }
+            }
+        }
+
+        /* --- сдувание --- */
+        if (gustEnv > 0.02) {
+            erodeSurfaces(gustEnv, dt);
+            if (Math.random() < 0.35) spawnWindLine();
+        }
+
+        updateLifted(dt);
+        updateWindLines(dt);
+    }
+
+    /* ---------- отрисовка ---------- */
+    function draw() {
+        ctx.clearRect(0, 0, W, H);
+
+        if (windLines.length) {
+            ctx.strokeStyle = 'rgba(255,255,255,1)';
+            ctx.lineWidth = 1;
+            for (var w = 0; w < windLines.length; w++) {
+                var wl = windLines[w];
+                ctx.globalAlpha = wl.alpha;
+                ctx.beginPath();
+                ctx.moveTo(wl.x, wl.y);
+                ctx.lineTo(wl.x + gust.dir * wl.len, wl.y);
+                ctx.stroke();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        ctx.beginPath();
+        for (var i = 0; i < surfaces.length; i++) {
+            var s = surfaces[i];
+            if (!s.visible) continue;
+            var cols = s.cols;
+            for (var c = 0; c < cols.length; c++) {
+                var h = cols[c];
+                if (h < 0.45) continue;
+
+                var x  = s.left + c * COL_W;
+                var y  = s.top - h;
+                var cx = x + COL_W / 2;
+                var rr = Math.min(COL_W * 0.5, h * 0.9 + 1);
+
+                ctx.rect(x, y, COL_W + 0.6, h + 1.4);
+                ctx.moveTo(cx - rr, y);
+                ctx.arc(cx, y, rr, Math.PI, 0, false);
+            }
+        }
+        ctx.fillStyle = 'rgba(255,255,255,0.93)';
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        for (var k = 0; k < flakes.length; k++) {
+            var f = flakes[k];
+            if (f.y < -6 || f.y > H + 6) continue;
+            ctx.globalAlpha = f.alpha;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        for (var m = 0; m < lifted.length; m++) {
+            var p = lifted[m];
+            ctx.globalAlpha = p.alpha;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+    }
+
+    /* ---------- цикл ---------- */
+    function loop(t) {
+        var dt = t - lastT;
+        if (!dt || dt > 60) dt = 16.6667;
+        lastT = t;
+        now = t;
+
+        refreshRects();
+        update(dt);
+        draw();
+
+        requestAnimationFrame(loop);
+    }
+
+    /* ---------- размеры ---------- */
+    function resize() {
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width  = Math.round(W * DPR);
+        canvas.height = Math.round(H * DPR);
+        canvas.style.width  = W + 'px';
+        canvas.style.height = H + 'px';
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        syncFlakes();
+        buildSurfaces();
+    }
+
+    var rTimer;
+    window.addEventListener('resize', function () {
+        clearTimeout(rTimer);
+        rTimer = setTimeout(function () {
+            if (window.innerWidth !== W) {
+                resize();
+            } else if (window.innerHeight !== H) {
+                H = window.innerHeight;
+                canvas.height = Math.round(H * DPR);
+                canvas.style.height = H + 'px';
+                ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+            }
+        }, 140);
+    });
+
+    resize();
+    requestAnimationFrame(loop);
+
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () { buildSurfaces(); });
+    }
+    window.addEventListener('load', function () { buildSurfaces(); });
+})();
 </script>
 </body>
 </html>
